@@ -1,3 +1,6 @@
+# About these prototypes: 
+They showcase my approach as a learning strategist: needs analysis, branching logic, feedback design and learner decision points. The visuals are kept functional on purpose, so the design thinking stays front and center. Final visual polish would follow a team's brand guidelines.
+
 # Branching Scenarios
 
 Interactive, branching-scenario learning prototypes for behaviour change, designed by me and built with the help of LLMs.
