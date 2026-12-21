@@ -29,10 +29,8 @@ These are the same notes the learner can open with the **Design notes** button.
 
 See the [design folder](design/) for the branching logic diagram and other design files.
 
-## Built with Claude and Gemini
-
-- **My part:** the design approach, draft storyboard and GUI wireframes, based on my corporate experience. This includes the timed pause, the pulse and anxiety meters, the inner voice and the reflection ending.
-- **Claude and Gemini:** fine-tuned the dialogue and wrote the answer options and EQ-trap distractors from my storyboard.
+## LLM Support
+- **Claude and Gemini:** fine-tuned the dialogue and answer options and EQ-trap distractors from my storyboard.
 - **Claude:** assembled everything and built the course in HTML, CSS and JavaScript, including the spoken voices.
 
 Full breakdown: [AI-assisted process](../docs/ai-assisted-process.md).
