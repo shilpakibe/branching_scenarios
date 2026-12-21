@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Anton at the Front Desk</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Fraunces:opsz,wght@9..144,600&display=swap">
+<style>
+/* Layout: clinic front desk. Pulse meter | Anton | Anxiety meter, options and timer below. All feedback in one inner-voice popup over Anton. Single light "clinic" look. */
+:root{
+  --bg:#eaeef1; --panel:#ffffff; --ink:#1d2731; --muted:#5d6a75; --line:#d3dae0;
+  --teal:#1c6870; --teal-soft:#e1eeef; --cream:#fff7e0;
+  --good:#1d7a4b; --bad:#c62828;
+  --a1:#ffe699; --a2:#ffe08a; --a3:#ffc000; --a4:#ff7c7c; --a5:#ff1f1f;
+  --p1:#f5c3cb; --p2:#ee9fad; --p3:#e3778c; --p4:#d64d69; --p5:#bb1d3d;
+  --ui:"Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --display:"Fraunces", Georgia, "Times New Roman", serif;
+  color-scheme:light;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.45;margin:0}
+button{font:inherit;color:inherit}
+.app{max-width:1040px;margin:0 auto;padding-inline:16px;padding-block:14px 32px;display:grid;gap:12px}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.place{font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.place b{color:var(--ink);letter-spacing:.04em}
+.tools{display:flex;gap:8px}
+.tbtn{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:.88rem;cursor:pointer}
+.tbtn:hover{border-color:var(--teal)}
+.tbtn:focus-visible,.opt:focus-visible,.pbtn:focus-visible,textarea:focus-visible{outline:3px solid #7fb6bb;outline-offset:2px}
+
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:grid;grid-template-columns:150px minmax(0,1fr) 150px;min-height:400px}
+.stage.popped{min-height:540px}
+
+/* meters */
+.meter{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:20px 12px 16px;background:#f6f8f9}
+.meter.left{border-right:1px solid var(--line)}
+.meter.right{border-left:1px solid var(--line)}
+.mtitle{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);text-align:center;font-weight:700}
+.segs{display:flex;flex-direction:column-reverse;gap:4px;flex:1}
+.seg{flex:1;min-height:34px;border-radius:5px;border:1px solid var(--line);background:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.74rem;line-height:1.15;padding:2px 4px;color:#9aa5ae;transition:background .4s ease,color .4s ease}
+.seg.on{color:#3a2a10;border-color:transparent}
+.seg.now{font-weight:700;box-shadow:0 0 0 2px var(--ink) inset}
+.right .seg.on.l1{background:var(--a1)} .right .seg.on.l2{background:var(--a2)} .right .seg.on.l3{background:var(--a3)}
+.right .seg.on.l4{background:var(--a4)} .right .seg.on.l5{background:var(--a5);color:#fff}
+.left .seg.on.l1{background:var(--p1)} .left .seg.on.l2{background:var(--p2)} .left .seg.on.l3{background:var(--p3);color:#fff}
+.left .seg.on.l4{background:var(--p4);color:#fff} .left .seg.on.l5{background:var(--p5);color:#fff}
+.mnow{text-align:center;font-weight:700;font-size:.85rem;min-height:2.4em}
+.heart{display:flex;align-items:center;justify-content:center;gap:6px;font-variant-numeric:tabular-nums;font-weight:700}
+.heart svg{width:22px;height:22px;fill:var(--p4);animation:beat var(--beat,.8s) ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}}
+.bump{animation:bump .5s ease}
+@keyframes bump{40%{transform:scale(1.08)}}
+
+/* center */
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 18px 18px;text-align:center;min-width:0}
+.facewrap{position:relative;width:min(210px,48vw);max-width:100%;aspect-ratio:1}
+.facewrap svg{width:100%;height:100%;display:block;overflow:visible}
+.facewrap.enter{animation:enter .9s cubic-bezier(.2,.8,.3,1)}
+@keyframes enter{from{transform:translateX(-60%);opacity:0}to{transform:none;opacity:1}}
+.facewrap.shake{animation:shake .45s ease}
+@keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+.facewrap.away{transition:transform .8s ease,opacity .8s ease;transform:translateX(30%) scale(.85);opacity:.35}
+.people{display:flex;gap:28px;justify-content:center;align-items:flex-end;flex-wrap:wrap;width:100%}
+.person{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.people.duo .facewrap{width:min(160px,30vw)}
+.people.duo .facewrap.away{transform:scale(.92);opacity:.6}
+.who{display:flex;align-items:center;gap:8px;font-weight:700}
+.wave{display:inline-flex;gap:2px;align-items:flex-end;height:14px;visibility:hidden}
+.wave i{width:3px;background:var(--teal);border-radius:2px;animation:wv .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.15s}.wave i:nth-child(3){animation-delay:.3s}
+@keyframes wv{0%,100%{height:4px}50%{height:14px}}
+.speaking .wave{visibility:visible}
+.dir{font-style:italic;color:var(--muted);font-size:.92rem;min-height:1.3em;max-width:46ch}
+.sub{font-size:1.12rem;max-width:44ch;min-height:3.2em;text-wrap:balance}
+.sub .cue{display:block;color:#98a2aa;font-style:italic;font-size:.78rem;margin-top:6px;transition:color .3s}
+.sub .cue.live{color:var(--ink)}
+.cuenote{background:var(--cream);border-radius:8px;padding:8px 10px;font-size:.95rem}
+
+/* inner-voice popup over Anton (meters stay visible) */
+.vpop{position:absolute;top:0;bottom:0;left:150px;right:150px;z-index:4;background:rgba(246,248,249,.82);display:flex;align-items:center;justify-content:center;padding:14px;overflow:auto}
+.vcard{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(20,30,40,.18);max-width:540px;width:100%;padding:20px 22px;display:grid;gap:10px;margin:auto;animation:pop .25s ease}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+.vlab{margin:0;color:var(--muted);font-size:.9rem}
+.vh{font-family:var(--display);font-size:1.45rem;line-height:1.2;margin:0;text-wrap:balance}
+.vcard p{margin:0}
+.verdict{font-weight:700;display:flex;gap:8px;align-items:baseline}
+.verdict::before{content:"";width:10px;height:10px;border-radius:50%;flex:none;transform:translateY(1px)}
+.verdict.bad{color:var(--bad)}.verdict.bad::before{background:var(--bad)}
+.verdict.good{color:var(--good)}.verdict.good::before{background:var(--good)}
+.verdict.mid{color:#8a5a00}.verdict.mid::before{background:#d99a00}
+.why{color:#33404b}
+.vmeter{background:#f3f6f8;border-radius:8px;padding:8px 10px;font-size:.92rem}
+.reveal{background:var(--cream);border-radius:10px;padding:12px 14px;display:grid;gap:6px}
+.muted{color:var(--muted)}
+textarea{width:100%;box-sizing:border-box;min-height:80px;border:1.5px solid var(--line);border-radius:8px;padding:10px;font:inherit;resize:vertical}
+.pbtn{justify-self:start;background:var(--teal);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:700;cursor:pointer}
+.pbtn.ghost{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+
+/* options */
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.opt{text-align:left;background:var(--panel);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer;display:flex;gap:10px;align-items:flex-start;min-height:86px;transition:border-color .2s,background .2s,opacity .2s}
+.opt .n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--teal-soft);color:var(--teal);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.opt:disabled{cursor:default;opacity:.6}
+.opt.reading{border-color:var(--teal);opacity:1}
+.opt:not(:disabled):hover{border-color:var(--teal);background:#f7fbfb}
+.opt.picked-bad{border-color:var(--bad);background:#fdeceb;opacity:1}
+.opt.picked-good{border-color:var(--good);background:#e8f4ee;opacity:1}
+.opt.blank{visibility:hidden}
+
+/* timer */
+.timer{display:grid;gap:2px}
+.tbar{position:relative;height:12px;border-radius:6px;overflow:hidden;display:flex;opacity:.45;transition:opacity .2s}
+.timer.live .tbar{opacity:1}
+.tbar .z1{flex:3;background:#e0605a}.tbar .z2{flex:7;background:#3f9a6c}
+.tbar .mark{position:absolute;left:30%;top:0;bottom:0;width:2px;background:#fff}
+.needle{position:absolute;top:-3px;bottom:-3px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px;left:0}
+.tmarks{position:relative;height:1.2em;font-size:.76rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.tmarks span{position:absolute;top:0}
+.tmarks .t3{left:30%;transform:translateX(-50%);font-weight:700;color:var(--ink)}
+.tstate{text-align:center;font-size:.8rem;color:var(--muted)}
+
+/* page overlays: start + endings */
+.overlay{position:fixed;inset:0;background:rgba(20,30,38,.55);display:grid;place-items:center;padding:16px;z-index:10;overflow:auto}
+.card{background:var(--panel);border-radius:14px;max-width:580px;width:100%;padding:24px;display:grid;gap:12px;box-sizing:border-box}
+.card h2{font-family:var(--display);font-size:1.6rem;line-height:1.15;margin:0;text-wrap:balance}
+.card p{margin:0}
+.legend{display:grid;gap:6px;margin:0;padding-left:20px}
+.mini{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-variant-numeric:tabular-nums}
+.mini .bars{font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:1px}
+.trace{margin:0;padding-left:20px;display:grid;gap:3px;font-size:.92rem}
+.qs{margin:0;padding-left:20px;display:grid;gap:4px}
+.endface{width:100px;height:100px;justify-self:center}
+
+/* design notes drawer */
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(460px,100%);background:var(--panel);box-shadow:-8px 0 30px rgba(0,0,0,.18);transform:translateX(105%);transition:transform .3s ease;z-index:20;display:flex;flex-direction:column}
+.drawer.open{transform:none}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dhead h2{font-family:var(--display);font-size:1.3rem;margin:0}
+.dbody{overflow:auto;padding:14px 18px 24px;display:grid;gap:10px}
+.dintro{margin:0;font-size:.9rem;color:var(--muted)}
+.dsec{font-size:.74rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:700;margin-top:6px}
+.dd{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.dd.here{border-color:var(--teal);background:#f3f9f9}
+.dd h3{font-size:.98rem;margin:0 0 4px}
+.dd h3 span{display:block;color:var(--teal);font-size:.78rem;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.dd p{margin:0;font-size:.92rem;color:#33404b}
+
+@media (max-width:720px){
+  .stage{grid-template-columns:84px minmax(0,1fr) 84px;min-height:360px}
+  .stage.popped{min-height:780px}
+  .vpop{left:0;right:0}
+  .seg{font-size:0;min-height:22px}
+  .meter{padding:18px 8px 12px}
+  .mtitle{font-size:.64rem}
+  .mnow{font-size:.74rem}
+  .opts{grid-template-columns:1fr}
+  .opt{min-height:0}
+  .sub{font-size:1rem}
+  .vh{font-size:1.25rem}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="place">Pediatric Neurology Clinic · <b>Front desk</b></div>
+    <div class="tools">
+      <button class="tbtn" id="soundBtn" type="button" aria-pressed="true">Sound: on</button>
+      <button class="tbtn" id="notesBtn" type="button">Design notes</button>
+    </div>
+  </div>
+
+  <section class="stage" id="stage" aria-label="Scene">
+    <div class="meter left" aria-label="Your pulse">
+      <div class="mtitle">Learner Pulse</div>
+      <div class="heart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.1C.9 8.6 3 5 6.4 5c2 0 3.4 1.1 4.1 2.3h3C14.2 6.1 15.6 5 17.6 5 21 5 23.1 8.6 21.6 11.9 19.5 16.4 12 21 12 21z"/></svg><span id="bpm">75 BPM</span></div>
+      <div class="segs" id="pSegs"></div>
+      <div class="mnow" id="pNow"></div>
+    </div>
+
+    <div class="center">
+      <div class="people" id="people">
+        <div class="person"><div class="facewrap" id="face"></div>
+          <div class="who" id="who">Anton (Patient's Father) <span class="wave" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+        <div class="person" id="mgr" hidden><div class="facewrap" id="mgrFace"></div>
+          <div class="who" id="mgrWho">Manager <span class="wave" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+      </div>
+      <div class="dir" id="dir"></div>
+      <div class="sub" id="sub" aria-live="polite"></div>
+    </div>
+
+    <div class="meter right" aria-label="Anton's anxiety">
+      <div class="mtitle">Anton's Anxiety</div>
+      <div class="heart" aria-hidden="true">&nbsp;</div>
+      <div class="segs" id="aSegs"></div>
+      <div class="mnow" id="aNow"></div>
+    </div>
+
+    <div class="vpop" id="vpop" role="dialog" aria-label="Inner voice" hidden></div>
+  </section>
+
+  <div class="opts" id="opts"></div>
+
+  <div class="timer" id="timer">
+    <div class="tbar"><div class="z1"></div><div class="z2"></div><div class="mark"></div><div class="needle" id="needle"></div></div>
+    <div class="tmarks"><span style="left:0">0 s</span><span class="t3">3 s</span><span style="right:0">10 s</span></div>
+    <div class="tstate" id="tState">The timer starts when the choices finish</div>
+  </div>
+</div>
+
+<div class="overlay" id="startOv">
+  <div class="card">
+    <p class="muted">Pediatric Neurology Clinic · Front desk</p>
+    <h2>You're the patient coordinator. Someone is walking up to your desk, fast.</h2>
+    <p>Respond the way you would in real life. Each time, you'll get three ways to respond to your customer's concern.</p>
+    <ul class="legend">
+      <li>Think about how you'll manage your own stress, and your customer's.</li>
+      <li>Responding with empathy and care steadies <b>your pulse</b> (on the left) and lowers your <b>customer's anxiety</b> (on the right).</li>
+      <li>You have <b>10 seconds</b> to answer each time. The timer is below the choices.</li>
+      <li>Your <b>inner voice</b> will pop up with feedback.</li>
+    </ul>
+    <p class="muted">Turn your sound on for the full experience.</p>
+    <div class="row"><button class="pbtn" id="beginBtn" type="button">Begin</button><button class="pbtn ghost" id="beginMute" type="button">Begin without sound</button></div>
+  </div>
+</div>
+
+<div class="overlay" id="endOv" hidden>
+  <div class="card" id="endCard"></div>
+</div>
+
+<aside class="drawer" id="drawer" aria-label="Design notes" aria-hidden="true">
+  <div class="dhead"><h2>Design notes</h2><button class="tbtn" id="closeNotes" type="button">Close</button></div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+
+<script>
+(function(){
+const LV_A=['Safe zone','Moderate High','High','Critical','Maxed Out'];
+const LV_P=['Stable (75 BPM)','Increased (80 BPM)','Elevated (90 BPM)','High (100 BPM)','Skyrockets (110 BPM)'];
+const BPM=[75,80,90,100,110];
+const FAST=location.hash==='#fast';
+
+const DN={
+ 1:['Timing measures how, not just what',"A correct response given in the first 3 seconds earns only partial credit: Anton calms a little, but the learner's pulse rises by one level, because they reacted instead of pausing. The right words said in a reactive state still land poorly."],
+ 2:['Two meters, two people',"Anton's (the customer's) face and Anxiety meter track his state. The Pulse meter tracks the learner's state. The skill being trained is self-regulation, not picking the right script."],
+ 3:['Defensive vs. placating',"Both raise Anton's anxiety by the same amount, but a defensive answer raises the learner's pulse twice as fast, because matching someone's volume dysregulates you too. The placating option is the EQ trap: it sounds polite and corporate, but gives the customer nothing."],
+ 4:['One consistent rule set','Every decision follows the same scoring rules, and the options are shuffled each time, so their position never gives the answer away. A predictable world makes the feedback teach rather than confuse.'],
+ 5:['Notice before you respond',"During his first outburst, Anton's face flickers to worry for one second, and a quiet line sits under his subtitle. The reflection popup asks the learner what they noticed, then reveals both cues and explains why they matter."],
+ 6:['Silence is a response too',"If the learner doesn't answer within 10 seconds, Anton snaps \"Are you even listening?\" and the placating path continues. Freezing leaves the customer alone with the problem. It also keeps the branch count lean."],
+ 7:['End on reflection, not a score',"There is no percentage and no pass or fail. The meters and the learner's path are the result, and the closing reflection questions turn the learner's attention inward."],
+ 8:['Same structure, different emotion','The escalations after a defensive answer and after a placating one share the same logic, but Anton reacts differently: attacked after defensiveness, dismissed after placation.'],
+ 9:['Depth where learning happens','The first decision has the deepest branching, because that is where patterns form. The second is shallower and tests whether the learner applies them.'],
+ 10:['The face is the feedback',"Anton's expression changes with every choice, so the learner sees the effect of their words on another person instantly, as in real life."],
+ 11:['One place to look',"All feedback appears in one inner-voice popup over Anton, with both meters still visible on either side. Each popup names what happened, explains why, and points the learner to the meters, so they never hunt across the screen."]
+};
+
+const EXPLOIT={
+ anton:"Fine. Then book her with the director today, or I'm posting this everywhere.",
+ opts:{A:"Threats won't work here, sir.",B:"Okay, okay. I'll get you in with the director today.",C:"I can't promise the director today. I can put her first on the cancellation list and call you within the hour."},
+ inner:{A:'Is this about winning now?',B:'Can you actually deliver that?',Ce:'Good words. But did you pause first?',Cl:'Honest limits build more trust than big promises.'},
+ next:{A:'MGR',B:'MGR',C:'REF'},dd:[8,4,11],moment:'He made a demand'
+};
+const NODES={
+ T1:{moment:'His first outburst',title:'Trigger 1',
+  anton:"Three months I have waited for my 6-year-old daughter's neurology appointment. Three months! And your system just deletes it? Find her doctor right now, or get your director out here!",
+  cue:"...she's been having seizures again.",flicker:true,mutter:"...she's been having seizures again.",
+  opts:{A:"Sir, please lower your voice. The system cancelled it, not me.",B:"I completely understand your frustration. We value your time. Someone will call you back.",C:"Three months is a long wait, and you're worried about her. Let me see what I can do right now."},
+  inner:{A:'Observe his face. Is that anger, or is it panic?',B:'He wanted action. What did you give him?',Ce:'Good words. But did you pause first?',Cl:'You paused. Notice his shoulders drop.'},
+  next:{A:'E1a',B:'E1b',C:'REF'},dd:[1,5,3]},
+ E1a:{moment:'He felt blamed',title:'Escalation 1a',
+  anton:"Don't you dare blame the system at me. I want a name. Who did this?",
+  opts:{A:"I won't argue with you, sir. Please wait like everyone else.",B:"You're right, it's all our fault. It will never happen again.",C:"You're right, blaming the system doesn't help you. Let me check today's cancellations."},
+  inner:{A:"You're matching his volume. Who's in control now?",B:'Is that a promise you can keep?',Ce:'Good words. But did you pause first?',Cl:'Owning it worked. Now follow through.'},
+  next:{A:'MGR',B:'E1aa',C:'REF'},dd:[8,3,11]},
+ E1aa:Object.assign({title:'Escalation 1aa'},EXPLOIT),
+ E1b:{moment:'He wanted action',title:'Escalation 1b',
+  anton:"Sorry doesn't fix anything. What are you actually going to DO?",
+  opts:{A:"There's nothing I can do. It's the system.",B:"I'll do my very best, sir. Please be patient.",C:"Here's what I'll do. I'm checking every neurology slot this week, right now."},
+  inner:{A:'Observe his face. Is that anger, or is it panic?',B:"He asked what you'll do. Did you answer?",Ce:'Good words. But did you pause first?',Cl:'A clear action. Notice him lean back.'},
+  next:{A:'MGR',B:'E1bb',C:'REF'},dd:[8,6,11]},
+ E1bb:Object.assign({title:'Escalation 1bb'},EXPLOIT),
+ T2:{moment:'The 3-week wait',title:'Trigger 2',dir:'You find the earliest new slot. It is 3 weeks away.',
+  anton:"Three MORE weeks? She could have another seizure before then!",
+  opts:{A:"That's the earliest slot. I can't create appointments out of thin air.",B:"I know, it's awful. I'm sure she'll be fine until then.",C:"You're scared she'll have another one before then. I'll hold the slot, put her on the cancellation list, and have our nurse call you today."},
+  inner:{A:'Your facts are true. But did he hear them?',B:"'She'll be fine.' Can you promise that?",Ce:'Good words. But did you pause first?',Cl:'You named his fear. Watch him breathe.'},
+  next:{A:'E2',B:'E2',C:'RES'},dd:[9,1,11]},
+ E2:{moment:'The nurse call',title:'Escalation 2',
+  anton:"A nurse call? I want a doctor to see her, not a phone call!",
+  opts:{A:"That's the best we can offer, sir.",B:"I'll see what I can do. Maybe something will open up.",C:"You want her seen, not just a call. The nurse will check today if she needs to come in sooner. I'll stay on this with you."},
+  inner:{A:'Is he hearing an offer, or a wall?',B:"'Maybe.' Is that enough for a scared father?",Ce:'Good words. But did you pause first?',Cl:"Steady and specific. That's what he needed."},
+  next:{A:'MGR',B:'MGR',C:'RES'},dd:[9,11]}
+};
+
+/* verdict + rationale per response type */
+const FEED={
+ A:{cls:'bad',v:'Defensive. Your customer feels attacked.',why:"Matching his tone raises your own pulse too. Once you're defending yourself, you can't hear what he actually needs."},
+ B:{cls:'bad',v:'Placating. Your customer feels dismissed.',why:'Polite phrases without action sound like a brush-off. He needs to know what will happen next.'},
+ S:{cls:'bad',v:'Silence. Your customer feels ignored.',why:'Freezing leaves him alone with the problem. A short, calm acknowledgement is better than saying nothing.'},
+ Ce:{cls:'mid',v:'The right words, but you rushed them.',why:"You answered before pausing, and your heartbeat went up. Taking a breath first is what steadies your own pulse, so your calm is real, not just your words."},
+ Cl:{cls:'good',v:'You took a breath first. It showed.',why:'Pausing first kept your pulse steady. Naming his worry and offering a clear action is what helps your customer calm down.'}
+};
+
+const $=id=>document.getElementById(id);
+const S={anx:2,pulse:1,path:[],sound:true,gen:0,dd:[10,2],locked:true};
+
+/* ---------- faces ---------- */
+function face(st){
+  const fills={1:'#FFE699',2:'#FFE699',3:'#FFC000',4:'#FF7C7C',5:'#FF0000',w:'#FFE699'};
+  const eyes={1:'#C9AA6E',2:'#C9AA6E',3:'#C28B12',4:'#C95B5B',5:'#B80000',w:'#C9AA6E'};
+  const K='#2a3443';
+  let g='';
+  if(st===5){
+    let pts=[];const n=16;
+    for(let i=0;i<n*2;i++){const r=i%2?84:(112+((i*37)%13));const a=(Math.PI*i)/n-Math.PI/2;pts.push((120+r*Math.cos(a)).toFixed(1)+','+(120+r*Math.sin(a)).toFixed(1));}
+    g+=`<polygon points="${pts.join(' ')}" fill="#FF7C7C" stroke="${K}" stroke-width="1.5"/>`;
+  }
+  g+=`<circle cx="120" cy="120" r="80" fill="${fills[st]}" stroke="${K}" stroke-width="2"/>`;
+  g+=`<circle cx="94" cy="110" r="9" fill="${eyes[st]}" stroke="${K}" stroke-width="1.5"/><circle cx="146" cy="110" r="9" fill="${eyes[st]}" stroke="${K}" stroke-width="1.5"/>`;
+  if(st==='w'){
+    g+=`<line x1="80" y1="98" x2="104" y2="86" stroke="#111" stroke-width="6"/><line x1="136" y1="86" x2="160" y2="98" stroke="#111" stroke-width="6"/>`;
+    g+=`<path d="M98 162 Q109 153 120 162 Q131 171 142 162" fill="none" stroke="${K}" stroke-width="2.5"/>`;
+  }else{
+    if(st>=2) g+=`<line x1="78" y1="86" x2="105" y2="102" stroke="#111" stroke-width="7"/><line x1="135" y1="102" x2="162" y2="86" stroke="#111" stroke-width="7"/>`;
+    const m={1:'M84 150 Q120 178 156 150',2:'M86 160 Q120 158 154 160',3:'M86 160 Q120 158 154 160',4:'M86 168 Q120 142 154 168'};
+    if(st===5) g+=`<path d="M88 176 Q120 128 152 176 Q120 158 88 176 Z" fill="#E00000" stroke="${K}" stroke-width="2"/>`;
+    else g+=`<path d="${m[st]}" fill="none" stroke="${K}" stroke-width="2.5"/>`;
+  }
+  const label=st==='w'?'Anton looks worried':'Anton: '+LV_A[st-1];
+  return `<svg viewBox="0 0 240 240" role="img" aria-label="${label}">${g}</svg>`;
+}
+function setFace(st){ $('face').innerHTML=face(st); }
+function mgrFace(){
+  const K='#1f3550';
+  return `<svg viewBox="0 0 240 240" role="img" aria-label="Manager, calm and neutral"><circle cx="120" cy="120" r="80" fill="#8DBBEA" stroke="${K}" stroke-width="2"/>
+  <circle cx="94" cy="110" r="9" fill="#2F5D8C" stroke="${K}" stroke-width="1.5"/><circle cx="146" cy="110" r="9" fill="#2F5D8C" stroke="${K}" stroke-width="1.5"/>
+  <line x1="80" y1="90" x2="106" y2="90" stroke="${K}" stroke-width="5"/><line x1="134" y1="90" x2="160" y2="90" stroke="${K}" stroke-width="5"/>
+  <path d="M90 158 L150 158" fill="none" stroke="${K}" stroke-width="3" stroke-linecap="round"/></svg>`;
+}
+
+/* ---------- meters ---------- */
+function buildSegs(el,labels){el.innerHTML=labels.map((l,i)=>`<div class="seg l${i+1}">${l}</div>`).join('');}
+function renderMeters(bump){
+  [...$('aSegs').children].forEach((s,i)=>{s.classList.toggle('on',i<S.anx);s.classList.toggle('now',i===S.anx-1);});
+  [...$('pSegs').children].forEach((s,i)=>{s.classList.toggle('on',i<S.pulse);s.classList.toggle('now',i===S.pulse-1);});
+  $('aNow').textContent=LV_A[S.anx-1];
+  $('pNow').textContent=LV_P[S.pulse-1].replace(/ \(.*/,'');
+  $('bpm').textContent=BPM[S.pulse-1]+' BPM';
+  document.querySelector('.heart svg').style.setProperty('--beat',(60/BPM[S.pulse-1]).toFixed(2)+'s');
+  if(bump){['aNow','pNow'].forEach(id=>{const e=$(id);e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');});}
+}
+function bars(n){return '■'.repeat(n)+'□'.repeat(5-n);}
+function meterLine(){return `Notice your heartbeat: <b>${BPM[S.pulse-1]} BPM</b>. And Anton's anxiety: <b>${LV_A[S.anx-1]}</b>.`;}
+
+/* ---------- speech ---------- */
+const V={};
+function pickVoices(){
+  if(!('speechSynthesis' in window))return;
+  const vs=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang));
+  if(!vs.length)return;
+  const male=vs.filter(v=>/male|david|guy|daniel|george|james|mark|fred|alex|ryan|christopher|eric|roger/i.test(v.name)&&!/female/i.test(v.name));
+  const fem=vs.filter(v=>/female|zira|samantha|aria|jenny|susan|karen|moira|tessa|hazel|serena|libby|sonia|emma|michelle|google us english/i.test(v.name));
+  V.anton=male[0]||vs[0];
+  V.learner=fem[0]||vs.find(v=>v!==V.anton)||vs[0];
+  V.inner=fem[1]||V.learner;
+  V.manager=male[1]||V.anton;
+  V.mutter=V.anton;
+}
+if('speechSynthesis' in window){pickVoices();speechSynthesis.onvoiceschanged=pickVoices;}
+const PARAMS={anton:{rate:1.06,pitch:.8,volume:1},mutter:{rate:.82,pitch:.7,volume:.6},learner:{rate:1,pitch:1.05,volume:1},inner:{rate:.92,pitch:1.15,volume:.85},manager:{rate:.97,pitch:.95,volume:1}};
+const wait=ms=>new Promise(r=>setTimeout(r,FAST?Math.min(ms,120):ms));
+function readMs(t){return Math.max(1300,t.length*58);}
+function speak(text,who){
+  const g=S.gen;
+  if(!S.sound||!('speechSynthesis' in window)) return wait(readMs(text)).then(()=>g);
+  return new Promise(res=>{
+    let done=false;const fin=()=>{if(!done){done=true;clearTimeout(t);res(g);}};
+    const u=new SpeechSynthesisUtterance(text);const p=PARAMS[who];
+    if(V[who])u.voice=V[who];u.rate=p.rate;u.pitch=p.pitch;u.volume=p.volume;
+    u.onend=fin;u.onerror=fin;
+    const t=setTimeout(fin,readMs(text)*2.2+3000);
+    speechSynthesis.speak(u);
+  });
+}
+function hush(){if('speechSynthesis' in window)speechSynthesis.cancel();}
+async function antonSays(text){
+  $('who').classList.add('speaking');
+  await speak(text,'anton');
+  $('who').classList.remove('speaking');
+}
+
+/* ---------- inner-voice popup ---------- */
+function popup(html){
+  $('vpop').innerHTML=`<div class="vcard">${html}</div>`;
+  $('vpop').hidden=false;$('stage').classList.add('popped');
+}
+function closePopup(){$('vpop').hidden=true;$('vpop').innerHTML='';$('stage').classList.remove('popped');}
+function clickOnce(id){return new Promise(r=>{const b=$(id);b.addEventListener('click',()=>r(),{once:true});setTimeout(()=>b.focus(),60);});}
+
+/* ---------- helpers ---------- */
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function clearOpts(){ $('opts').innerHTML=['','',''].map(()=>'<button class="opt blank" type="button" disabled tabindex="-1"></button>').join(''); }
+function setDD(list){S.dd=list;if($('drawer').classList.contains('open'))renderNotes();}
+
+/* ---------- timer ---------- */
+let tRaf=0,tStart=0,tTimeout=0;
+function timerIdle(msg){cancelAnimationFrame(tRaf);clearTimeout(tTimeout);$('timer').classList.remove('live');$('needle').style.left='0%';$('tState').textContent=msg==null?'The timer starts when the choices finish':msg;}
+function timerStart(onExpire){
+  $('timer').classList.add('live');tStart=performance.now();$('tState').textContent="Respond when you're ready";
+  const step=()=>{const e=(performance.now()-tStart)/1000;$('needle').style.left=Math.min(100,e*10)+'%';if(e<10)tRaf=requestAnimationFrame(step);};
+  tRaf=requestAnimationFrame(step);
+  tTimeout=setTimeout(onExpire,10000);
+}
+function timerStop(){cancelAnimationFrame(tRaf);clearTimeout(tTimeout);return (performance.now()-tStart)/1000;}
+
+/* ---------- flow ---------- */
+function apply(key,early){
+  if(key==='A'){S.anx+=1;S.pulse+=2;}
+  else if(key==='B'){S.anx+=1;S.pulse+=1;}
+  else if(early){S.anx-=1;S.pulse+=1;}
+  else{S.anx-=2;S.pulse=1;}
+  S.anx=Math.max(1,Math.min(5,S.anx));S.pulse=Math.max(1,Math.min(5,S.pulse));
+}
+
+async function runNode(id){
+  if(id==='REF')return reflection();
+  if(id==='MGR')return endManager();
+  if(id==='RES')return endResolution();
+  const g=S.gen,n=NODES[id];S.node=id;S.locked=true;
+  setDD(n.dd);closePopup();timerIdle();
+  $('dir').textContent=n.dir||'';
+  $('sub').innerHTML='"'+n.anton+'"'+(n.cue?`<span class="cue">${n.cue}</span>`:'');
+  setFace(S.anx);
+  const order=shuffle(['A','B','C']);S.order=order;
+  $('opts').innerHTML=order.map((k,i)=>`<button class="opt" type="button" data-k="${k}" disabled><span class="n">${i+1}</span><span>${n.opts[k]}</span></button>`).join('');
+  [...$('opts').children].forEach(b=>b.addEventListener('click',()=>choose(b.dataset.k)));
+  if(n.dir){await wait(1600);if(g!==S.gen)return;}
+  if(n.flicker){ const ft=readMs(n.anton)*.45; setTimeout(()=>{if(g!==S.gen)return;setFace('w');setTimeout(()=>{if(g===S.gen&&S.node===id)setFace(S.anx);},FAST?150:1000);},FAST?60:ft); }
+  await antonSays(n.anton); if(g!==S.gen)return;
+  const btns=[...$('opts').children];
+  for(let i=0;i<btns.length;i++){
+    btns[i].classList.add('reading');await speak(n.opts[btns[i].dataset.k],'learner');btns[i].classList.remove('reading');if(g!==S.gen)return;
+    if(n.mutter&&i===1){
+      setFace('w');const c=document.querySelector('#sub .cue');if(c)c.classList.add('live');
+      $('who').classList.add('speaking');await speak(n.mutter,'mutter');$('who').classList.remove('speaking');if(g!==S.gen)return;
+      if(c)c.classList.remove('live');setFace(S.anx);
+    }
+  }
+  btns.forEach(b=>b.disabled=false);S.locked=false;
+  timerStart(()=>noClick(g));
+}
+
+async function noClick(g){
+  if(S.locked||g!==S.gen)return;S.locked=true;
+  [...$('opts').children].forEach(b=>b.disabled=true);
+  timerIdle("You didn't respond");
+  $('sub').textContent='"Hello? Are you even listening?"';
+  await antonSays('Hello? Are you even listening?'); if(g!==S.gen)return;
+  resolve('B',false,null,true);
+}
+
+function choose(k){
+  if(S.locked)return;S.locked=true;
+  const t=timerStop();
+  [...$('opts').children].forEach(b=>{b.disabled=true;if(b.dataset.k===k)b.classList.add(k==='C'?'picked-good':'picked-bad');});
+  resolve(k,t<3,t,false);
+}
+
+async function resolve(k,early,t,silent){
+  const g=S.gen,n=NODES[S.node];
+  apply(k,early);
+  const next=n.next[k];
+  if(next==='MGR')S.anx=5;
+  const type=silent?'S':k==='C'?(early?'Ce':'Cl'):k;
+  const label=silent?"you didn't respond":k==='A'?'you got defensive':k==='B'?'you placated him':(early?'the right words, but rushed':'you stayed calm');
+  S.path.push({node:n.moment,label,t,good:k==='C'});
+  timerIdle(t==null?"You didn't respond":(early?`You responded in ${t.toFixed(1)} seconds, without pausing`:`You took ${t.toFixed(1)} seconds to respond`));
+  renderMeters(true);setFace(S.anx);
+  if(k!=='C'){const f=$('face');f.classList.remove('shake');void f.offsetWidth;f.classList.add('shake');}
+  await wait(900); if(g!==S.gen)return;
+  if(next==='MGR'){
+    $('dir').textContent='';
+    $('sub').textContent='"This is not going anywhere. I demand to speak with your manager."';
+    await antonSays('This is not going anywhere. I demand to speak with your manager.'); if(g!==S.gen)return;
+    await wait(700); if(g!==S.gen)return;
+  }
+  const iv=k==='C'?(early?n.inner.Ce:n.inner.Cl):n.inner[k];
+  const F=FEED[type];
+  popup(`<p class="vlab">Inner voice</p>
+    <h2 class="vh">${iv}</h2>
+    <p class="verdict ${F.cls}">${F.v}</p>
+    <p class="why">${F.why}</p>
+    ${n.mutter?`<p class="cuenote">While you were thinking, he muttered that his daughter is having seizures again. Did you catch that?</p>`:''}
+    <p class="vmeter">${meterLine()}</p>
+    <button class="pbtn" id="vContinue" type="button">Continue</button>`);
+  speak(iv,'inner');
+  await clickOnce('vContinue'); if(g!==S.gen)return;
+  hush();closePopup();
+  runNode(next);
+}
+
+async function reflection(){
+  const g=S.gen;S.node='REF';setDD([5,11]);timerIdle();clearOpts();
+  $('dir').textContent='';$('sub').textContent='';
+  popup(`<p class="vlab">Inner voice</p>
+    <h2 class="vh">Pause and reflect. Did anything change in his face or his words?</h2>
+    <p class="muted">Notice your own heartbeat too. Write down what you noticed.</p>
+    <textarea id="refText" aria-label="What you noticed"></textarea>
+    <button class="pbtn" id="refSubmit" type="button">Submit</button>
+    <div id="refAfter" hidden style="display:grid;gap:10px">
+      <div class="reveal">
+        <p>For one second, his face showed <b>worry</b>. And while you were thinking, he muttered: <i>"...she's been having seizures again."</i></p>
+        <p><b>This is fear, not anger.</b></p>
+      </div>
+      <p class="why"><b>Why it matters:</b> when you see the fear behind the anger, you can respond to the real problem, his daughter, instead of defending yourself. Regulating your own emotions first is what lets you notice it.</p>
+      <p class="vmeter">${meterLine()}</p>
+      <button class="pbtn" id="refContinue" type="button">Continue</button>
+    </div>`);
+  setTimeout(()=>{const t=$('refText');if(t)t.focus();},80);
+  speak('Pause and reflect. Did anything change in his face or his words?','inner');
+  await clickOnce('refSubmit'); if(g!==S.gen)return;
+  S.reflection=$('refText').value.trim();
+  $('refSubmit').hidden=true;$('refAfter').hidden=false;
+  await clickOnce('refContinue'); if(g!==S.gen)return;
+  hush();closePopup();runNode('T2');
+}
+
+async function endManager(){
+  const g=S.gen;S.node='MGR';setDD([7,10]);timerIdle('');clearOpts();
+  S.anx=5;renderMeters();setFace(5);
+  $('dir').textContent='The clinic manager walks over.';
+  $('sub').textContent='"Mr. Anton, please come with me. I\'ll take it from here."';
+  $('mgrFace').innerHTML=mgrFace();$('mgrFace').className='facewrap enter';
+  $('mgr').hidden=false;$('people').classList.add('duo');
+  await wait(900); if(g!==S.gen)return;
+  $('mgrWho').classList.add('speaking');
+  await speak("Mr. Anton, please come with me. I'll take it from here.",'manager'); if(g!==S.gen)return;
+  $('mgrWho').classList.remove('speaking');
+  $('face').classList.add('away');
+  await wait(1200); if(g!==S.gen)return;
+  showEnd(false);
+}
+async function endResolution(){
+  const g=S.gen;S.node='RES';setDD([7,10]);timerIdle('');clearOpts();
+  renderMeters();setFace(S.anx);
+  $('dir').textContent='Anton exhales. His shoulders drop.';
+  $('sub').textContent='"...Okay. Thank you for actually listening."';
+  await antonSays('Okay. Thank you for actually listening.'); if(g!==S.gen)return;
+  await wait(900); if(g!==S.gen)return;
+  showEnd(true);
+}
+function showEnd(ok){
+  const qs=ok
+    ?['What did you notice about your pulse?','What helped Anton calm down?','What would you do the same way next time?']
+    :['What did you notice about your pulse?','How did the conversation end?','What could you have done to avoid this?'];
+  $('endCard').innerHTML=`
+    <div class="endface">${face(S.anx)}</div>
+    <h2>${ok?'Anton calmed down.':'The manager stepped in.'}</h2>
+    <div class="mini">
+      <span>Anton's Anxiety</span><span><span class="bars">${bars(S.anx)}</span> ${LV_A[S.anx-1]}</span>
+      <span>Your Pulse</span><span><span class="bars">${bars(S.pulse)}</span> ${LV_P[S.pulse-1]}</span>
+    </div>
+    <div><p class="muted" style="margin-bottom:4px">How the conversation went</p>
+    <ol class="trace">${S.path.map(p=>`<li>${p.node}: ${p.label}${p.t!=null?' ('+p.t.toFixed(1)+' s)':''}</li>`).join('')}</ol></div>
+    <div class="reveal">
+      <p><b>Inner voice: reflect on the conversation.</b></p>
+      <ol class="qs">${qs.map(q=>`<li>${q}</li>`).join('')}</ol>
+    </div>
+    <textarea id="endText" aria-label="Your reflection" placeholder="Write your thoughts (optional)"></textarea>
+    <div class="row"><button class="pbtn" id="againBtn" type="button">Try again</button><button class="pbtn ghost" id="endNotes" type="button">Design notes</button><button class="pbtn ghost" id="exitBtn" type="button">Exit</button></div>`;
+  $('endOv').hidden=false;
+  $('againBtn').addEventListener('click',restart);$('againBtn').focus();
+  $('endNotes').addEventListener('click',openNotes);
+  $('exitBtn').addEventListener('click',exitCourse);
+  speak('Reflect on the conversation. '+qs.join(' '),'inner');
+}
+
+async function hook(){
+  const g=S.gen;S.node='HOOK';setDD([10,2]);
+  S.anx=2;S.pulse=1;S.path=[];renderMeters();closePopup();timerIdle();clearOpts();
+  $('mgr').hidden=true;$('people').classList.remove('duo');
+  $('who').innerHTML='Anton (Patient\'s Father) <span class="wave" aria-hidden="true"><i></i><i></i><i></i></span>';
+  const f=$('face');f.className='facewrap enter';setFace(2);
+  $('sub').textContent='';$('dir').textContent='A man strides up to your desk and slams a stack of intake forms down.';
+  await wait(1100); if(g!==S.gen)return;
+  f.classList.remove('enter');void f.offsetWidth;f.classList.add('shake');
+  await wait(1700); if(g!==S.gen)return;
+  $('dir').textContent='';
+  runNode('T1');
+}
+function exitCourse(){
+  S.gen++;hush();timerIdle();closeNotes();closePopup();
+  try{window.close();}catch(e){}
+  setTimeout(()=>{
+    $('endCard').innerHTML=`<h2>You've exited the course.</h2><p>Thank you for taking part. You can now close this tab.</p><div class="row"><button class="pbtn ghost" id="reopenBtn" type="button">Start again</button></div>`;
+    $('endOv').hidden=false;$('reopenBtn').addEventListener('click',restart);
+  },250);
+}
+function restart(){
+  S.gen++;hush();timerIdle();
+  $('endOv').hidden=true;closePopup();closeNotes();
+  hook();
+}
+
+/* ---------- design notes ---------- */
+function renderNotes(){
+  const card=(i,here)=>`<div class="dd${here?' here':''}"><h3><span>Design Note ${i}</span>${DN[i][0]}</h3><p>${DN[i][1]}</p></div>`;
+  $('dbody').innerHTML=`<p class="dintro">Why the scenario is built the way it is. Notes for the screen the learner is on appear first.</p>
+    <div class="dsec">On this screen</div>${S.dd.map(i=>card(i,true)).join('')}
+    <div class="dsec">All design notes</div>${Object.keys(DN).map(i=>card(+i,false)).join('')}`;
+}
+function openNotes(){renderNotes();$('drawer').classList.add('open');$('drawer').setAttribute('aria-hidden','false');$('closeNotes').focus();}
+function closeNotes(){$('drawer').classList.remove('open');$('drawer').setAttribute('aria-hidden','true');}
+$('notesBtn').addEventListener('click',()=>$('drawer').classList.contains('open')?closeNotes():openNotes());
+$('closeNotes').addEventListener('click',closeNotes);
+
+function setSound(on){S.sound=on;$('soundBtn').textContent='Sound: '+(on?'on':'off');$('soundBtn').setAttribute('aria-pressed',on);if(!on)hush();}
+$('soundBtn').addEventListener('click',()=>setSound(!S.sound));
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape')closeNotes();
+  if(!S.locked&&/^[1-3]$/.test(e.key)&&S.order&&$('vpop').hidden){choose(S.order[+e.key-1]);}
+});
+$('beginMute').addEventListener('click',()=>{setSound(false);$('startOv').hidden=true;restart();});
+$('beginBtn').addEventListener('click',()=>{
+  $('startOv').hidden=true;
+  if(S.sound&&'speechSynthesis' in window){const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);}
+  restart();
+});
+
+/* initial still frame */
+buildSegs($('aSegs'),LV_A);buildSegs($('pSegs'),LV_P);
+renderMeters();setFace(2);clearOpts();
+window.__anton=S;
+})();
+</script>
+</body>
+</html>
