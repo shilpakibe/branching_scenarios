@@ -1,9 +1,8 @@
-# About these prototypes: 
-They showcase my approach as a learning strategist: needs analysis, branching logic, feedback design and learner decision points. The visuals are kept functional on purpose, so the design thinking stays front and center. Final visual polish would follow a team's brand guidelines.
 
 # Branching Scenarios
 
-Interactive, branching-scenario learning prototypes for behaviour change, designed by me and built with the help of LLMs.
+Interactive, branching-scenario learning prototypes for behaviour change. 
+They showcase my approach as a learning strategist: needs analysis, branching logic, feedback design and learner decision points. They also show how LLMs can be used across ADDIE, from analysis and design to development, while the instructional decisions stay with the designer. The visuals are kept functional on purpose, so the design thinking stays front and center. Final visual polish would follow a team's brand guidelines.
 
 **▶ Play them live:** https://shilpakibe.github.io/branching_scenarios/
 
