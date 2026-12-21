@@ -1,6 +1,6 @@
 # Analysis, Design, Development
 
-I designed both scenarios, drawing on my professional experience in learning design.I took assistance from the LLMs: Claude (Anthropic) and Gemini (Google) to refine the language, research and write content, and  build the HTML courses.
+I designed both scenarios, drawing on my professional experience in learning design. I took assistance from the LLMs to refine the language, research and write content, and  build the HTML courses.
 ## Who did what
 
 | | Instructional designer (me) | LLM Support |
