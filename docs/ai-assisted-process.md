@@ -19,7 +19,7 @@ Two branching scenarios designed for behaviour change, not knowledge checks:
 
 Neither has theory screens. Both start in the middle of the action.
 
-## What the design had to include
+## Design best practices included
 
 ### Structural and interactive elements
 
@@ -36,4 +36,4 @@ Neither has theory screens. Both start in the middle of the action.
 
 ## Why HTML prototypes
 
-HTML prototypes let the learner flow be tested quickly. The same designs can be rebuilt in Storyline 360 or another authoring tool.
+HTML prototypes run in any browser with nothing to install, so anyone (learners, recruiters, hiring managers) can try the full flow in seconds. I design and build in Articulate Storyline 360 and other authoring tools, and I can rebuild these same experiences in whichever tool a team uses.
