@@ -36,7 +36,7 @@ Anton trains regulation in a live human conflict. Terraforge trains attention in
 
 HTML prototypes run in any browser with nothing to install, so anyone can test the full flow in seconds. I design and build in Articulate Storyline 360 and other authoring tools, and I can rebuild these same experiences in whichever tool a team uses.
 
-## Built with Claude and Gemini
+## LLM Support
 
 I designed both scenarios from my professional experience: the design approach, draft storyboards, GUI wireframes and the behaviour-change mechanics such as the pulse, anxiety and risk meters. I took LLM assistance to fine-tune the language and write the fictitious phishing emails and distractors. Gemini for research on phishing tactics and red flags. Claude to assemble everything and built both courses in HTML.
 
