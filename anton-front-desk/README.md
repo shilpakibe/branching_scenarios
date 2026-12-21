@@ -30,8 +30,7 @@ These are the same notes the learner can open with the **Design notes** button.
 See the [design folder](design/) for the branching logic diagram and other design files.
 
 ## LLM Support
-- **Claude and Gemini:** fine-tuned the dialogue and answer options and EQ-trap distractors from my storyboard.
-- **Claude:** assembled everything and built the course in HTML, CSS and JavaScript, including the spoken voices.
+I designed both scenarios from my professional experience: the design approach, draft storyboards, GUI wireframes and the behaviour-change mechanics such as the pulse, anxiety and risk meters. I took LLM assistance to fine-tune the language and write the fictitious phishing emails and distractors. Gemini for research on phishing tactics and red flags. Claude to assemble everything and built both courses in HTML.
 
 Full breakdown: [AI-assisted process](../docs/ai-assisted-process.md).
 
