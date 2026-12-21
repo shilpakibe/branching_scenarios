@@ -34,7 +34,7 @@ Anton trains regulation in a live human conflict. Terraforge trains attention in
 - A guide that asks what to notice, never gives the answer.
 - A **Design notes** button explaining the reasoning behind each element.
 
-These are quick HTML prototypes built to test the learner flow. The same designs can be produced in Storyline 360 or another build stack.
+HTML prototypes run in any browser with nothing to install, so anyone can test the full flow in seconds. I design and build in Articulate Storyline 360 and other authoring tools, and I can rebuild these same experiences in whichever tool a team uses.
 
 ## Built with Claude and Gemini
 
