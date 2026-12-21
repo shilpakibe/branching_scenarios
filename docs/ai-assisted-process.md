@@ -1,14 +1,14 @@
 # AI-assisted process: Analysis, Design, Development
 
-Both scenarios were designed by me, Shilpa Kibe, and built with the support of two LLMs: **Claude** (Anthropic) and **Gemini** (Google). The learning design came from my professional experience. Both LLMs helped refine the language and write content; Claude built the HTML courses.
+Both scenarios were designed by me, Shilpa Kibe, and built with the support of two LLMs: Claude (Anthropic) and Gemini (Google). The learning design came from my professional experience. Both LLMs helped refine the language and write content; I used Claude to build the HTML courses.
 
 ## Who did what
 
 | | Instructional designer (me) | LLMs (Claude and Gemini) |
 |---|---|---|
-| **Analysis** | Translated typical client requirements into a tailored L&D intervention. I researched requirements in L&D job posts that asked for samples (for example on Indeed) and drew on my corporate experience. | Gemini gathered much of the research on phishing tactics and red flags. Both helped sharpen the problem statements and tie loose ends. |
+| **Analysis** | Translated typical client requirements into a tailored L&D intervention. I researched requirements in L&D job posts that asked for samples (for example on Indeed) and drew on my corporate experience. | Gemini supported research on phishing tactics and red flags. Both helped sharpen the problem statements and tie loose ends. |
 | **Design** | Wrote the design approach, the draft storyboards and the GUI wireframes. Came up with the behaviour-change mechanics: the pulse, anxiety, risk and Zen meters, the timed pause and the guide voice. Provided the content and a checklist for identifying phishing emails. | Fine-tuned the language. Wrote the fictitious phishing emails, dialogue options and distractors from my storyboards and checklist. |
-| **Development** | Reviewed and play-tested every branch and asked for fixes. | Claude assembled everything and built the courses in HTML, CSS and JavaScript. |
+| **Development** | Reviewed and play-tested every branch and asked for fixes. | Assembled everything and built the courses in HTML, CSS and JavaScript with Claude. |
 
 ## The brief
 
