@@ -38,7 +38,7 @@ These are quick HTML prototypes built to test the learner flow. The same designs
 
 ## Built with Claude and Gemini
 
-I designed both scenarios from my professional experience: the design approach, draft storyboards, GUI wireframes and the behaviour-change mechanics such as the pulse, anxiety and risk meters. I then used two LLMs, **Claude** (Anthropic) and **Gemini** (Google), to fine-tune the language and write the fictitious phishing emails and distractors. Gemini did much of the research on phishing tactics and red flags. Claude then assembled everything and built both courses in HTML.
+I designed both scenarios from my professional experience: the design approach, draft storyboards, GUI wireframes and the behaviour-change mechanics such as the pulse, anxiety and risk meters. I took LLM assistance to fine-tune the language and write the fictitious phishing emails and distractors. Gemini for research on phishing tactics and red flags. Claude to assemble everything and built both courses in HTML.
 
 Full breakdown: **[AI-assisted process](docs/ai-assisted-process.md)**.
 
